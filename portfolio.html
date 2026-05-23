@@ -10,12 +10,77 @@
     <meta property="og:title" content="Georges Lionel ANANI — Alternant Cybersécurité GRC" />
     <meta property="og:description" content="Mastère Architectures Systèmes & Sécurité · ISO 27001 / HDS / DORA · TryHackMe Top 1% · Disponible en alternance dès Septembre 2026." />
     <meta property="og:image" content="assets/profile.jpg" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Georges Lionel ANANI — Alternant Cybersécurité GRC" />
+    <meta name="twitter:description" content="ISO 27001 · HDS · DORA · NIS 2 · RGPD · EBIOS RM · TryHackMe Top 1%" />
+    <meta name="twitter:image" content="assets/profile.jpg" />
+
+    <link rel="alternate" hreflang="fr" href="portfolio.html" />
+    <link rel="alternate" hreflang="en" href="portfolio.en.html" />
+    <link rel="alternate" hreflang="x-default" href="portfolio.html" />
 
     <title>Georges Lionel ANANI — Alternant Cybersécurité GRC</title>
 
-    <link rel="icon" href="assets/profile.jpg" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="alternate icon" href="assets/profile.jpg" />
     <link rel="apple-touch-icon" href="assets/profile.jpg" />
+
+    <!-- Structured data : Person + ProfilePage (Google rich results, LinkedIn enrichment) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://github.com/AGL2304#person",
+          "name": "Georges Lionel ANANI",
+          "givenName": "Georges Lionel",
+          "familyName": "ANANI",
+          "jobTitle": "Alternant Cybersécurité — Gouvernance, Risques & Conformité",
+          "description": "Étudiant M1 Architectures Systèmes, Réseaux & Sécurité — spécialisation GRC. ISO 27001, HDS, DORA, NIS 2, RGPD, EBIOS Risk Manager.",
+          "image": "assets/profile.jpg",
+          "email": "mailto:charbelazon23@gmail.com",
+          "url": "https://github.com/AGL2304",
+          "sameAs": [
+            "https://github.com/AGL2304",
+            "https://www.linkedin.com/in/georges-lionel-c-a-anani-35256618b",
+            "https://tryhackme.com/p/agl23"
+          ],
+          "knowsLanguage": [
+            {"@type": "Language", "name": "French", "alternateName": "fr"},
+            {"@type": "Language", "name": "English", "alternateName": "en"}
+          ],
+          "knowsAbout": [
+            "ISO/IEC 27001", "ISO/IEC 27005", "HDS", "DORA", "NIS 2", "RGPD",
+            "EBIOS Risk Manager", "NIST CSF", "Cyber Resilience Act",
+            "DevSecOps", "Audit M365", "Penetration Testing", "MITRE ATT&CK"
+          ],
+          "alumniOf": {
+            "@type": "EducationalOrganization",
+            "name": "École-IT",
+            "address": {"@type": "PostalAddress", "addressLocality": "Amiens", "addressCountry": "FR"}
+          },
+          "seeks": {
+            "@type": "JobPosting",
+            "title": "Alternance Cybersécurité GRC",
+            "employmentType": "OTHER",
+            "datePosted": "2026-09-01",
+            "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressRegion": "Île-de-France", "addressCountry": "FR"}}
+          }
+        },
+        {
+          "@type": "ProfilePage",
+          "@id": "https://github.com/AGL2304/Mon_Portfolio#profile",
+          "mainEntity": {"@id": "https://github.com/AGL2304#person"},
+          "name": "Portfolio — Georges Lionel ANANI",
+          "inLanguage": "fr-FR"
+        }
+      ]
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -615,6 +680,7 @@
                     <a href="#certifications">Formation</a>
                     <a href="#contact" class="nav-cta">Me contacter</a>
                 </div>
+                <a href="portfolio.en.html" class="nav-admin" title="English version" aria-label="Switch to English" hreflang="en" style="text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600;">EN</a>
                 <button class="nav-admin" id="adminTrigger" title="Espace admin" aria-label="Espace admin">⚙</button>
             </div>
         </div>
@@ -631,7 +697,7 @@
                     </div>
                     <div class="hero-id-meta">
                         <span class="hero-name" id="heroName">Georges Lionel ANANI</span>
-                        <span class="hero-name-tag" id="heroNameTag">M1 · École-IT Amiens · Gentilly (94)</span>
+                        <span class="hero-name-tag" id="heroNameTag">M1 · École-IT Amiens · Île-de-France</span>
                     </div>
                 </div>
 
@@ -1016,9 +1082,9 @@
                     <a href="https://tryhackme.com/p/agl23" target="_blank" rel="noopener" class="btn btn-ghost">🚩 TryHackMe</a>
                 </div>
                 <div class="contact-meta">
-                    <span>📍 103 Raymond Lefebvre · 94250 Gentilly</span>
-                    <span>📞 06 11 73 73 89</span>
-                    <span>🎓 École à Amiens · Disponible Île-de-France</span>
+                    <span>📍 Île-de-France · École à Amiens</span>
+                    <span>🎓 Mobile sur toute la région IDF</span>
+                    <span>📞 Coordonnées détaillées sur demande</span>
                 </div>
             </div>
         </div>
@@ -1033,7 +1099,7 @@
                 <a href="mailto:charbelazon23@gmail.com">Email</a>
                 <a href="assets/CV_Georges_Lionel_ANANI_GRC.pdf" download>CV (PDF)</a>
             </div>
-            <div>© <span id="year"></span> Georges Lionel ANANI · Alternant Cybersécurité GRC · Gentilly (94)</div>
+            <div>© <span id="year"></span> Georges Lionel ANANI · Alternant Cybersécurité GRC · Île-de-France</div>
         </div>
     </footer>
 
@@ -1061,17 +1127,17 @@
         const DEFAULTS = {
             profile: {
                 full_name: "Georges Lionel ANANI",
-                tagline: "M1 · École-IT Amiens · Gentilly (94)",
+                tagline: "M1 · École-IT Amiens · Île-de-France",
                 email: "charbelazon23@gmail.com",
-                phone: "06 11 73 73 89",
-                address: "103 Raymond Lefebvre, 94250 Gentilly",
+                phone: "",
+                address: "Île-de-France",
                 github_url: "https://github.com/AGL2304",
                 linkedin_url: "https://www.linkedin.com/in/georges-lionel-c-a-anani-35256618b",
                 tryhackme_url: "https://tryhackme.com/p/agl23",
                 cv_url: "assets/CV_Georges_Lionel_ANANI_GRC.pdf",
                 photo_url: "assets/profile.jpg",
                 availability: "Alternance dès Septembre 2026 · 3 sem. entreprise / 1 sem. école",
-                location: "Gentilly (94), France · École à Amiens"
+                location: "Île-de-France · École à Amiens"
             },
             experiences: [
                 {
