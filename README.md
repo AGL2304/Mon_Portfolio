@@ -28,7 +28,7 @@ Vercel (frontend React) ──rewrites /api/* + /grc/*──▶ Render (FastAPI)
 
 ![Screenshot prod live](frontend/public/screenshots/prod-vercel-home.png)
 
-> ℹ️ Capture du site en production le `2026-06-27` | bascule FR↔EN native sans rechargement, section GRC, terminal animé.
+> ℹ️ Capture du site en production le `2026-06-27` | section Purple Team : terminal animé attaque -> defense (engagement pentest puis threat hunting / CTI), liste accordeon des projets, bascule FR↔EN native sans rechargement, section GRC.
 
 ---
 
