@@ -70,7 +70,10 @@ jobs:
 
   e2e:
     name: Frontend · Playwright E2E
-    runs-on: ubuntu-latest
+    # ubuntu-latest est passe a 26.04, pas encore supporte par la version de
+    # Playwright figee ici (echec "Cannot install dependencies for
+    # ubuntu26.04-x64"). On fige ce job sur 24.04 en attendant.
+    runs-on: ubuntu-24.04
     needs: [frontend-tests]
     defaults:
       run:
