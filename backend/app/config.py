@@ -13,11 +13,16 @@ class Settings(BaseSettings):
     # PostgreSQL par defaut. SQLite reste accepte pour les tests / dev rapide.
     database_url: str = "postgresql+psycopg2://portfolio:portfolio@localhost:5432/portfolio"
 
-    jwt_secret: str = "change-this-secret-in-production"
+    # Pas de defaut : une valeur par defaut en dur finit toujours par etre
+    # celle utilisee en prod le jour ou la variable d'env est oubliee au
+    # deploiement. Sans JWT_SECRET/ADMIN_PASSWORD explicites, Settings() leve
+    # une ValidationError au demarrage plutot que de tourner avec un secret
+    # public (celui de ce repo open-source).
+    jwt_secret: str
     jwt_algorithm: str = "HS256"
     token_expire_minutes: int = 480
     admin_email: str = "admin@example.com"
-    admin_password: str = "change-me-please"
+    admin_password: str
 
     # Base URL publique de l'API (utilisee pour construire cv_url / photo_url
     # quand le frontend est sur un autre domaine). Si vide -> chemins relatifs.

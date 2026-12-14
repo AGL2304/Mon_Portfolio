@@ -1,4 +1,20 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+def _reject_unsafe_url_scheme(value: str) -> str:
+    """Rejette les schemas d'URL dangereux (javascript:, data:, vbscript:...).
+
+    Ces champs sont rendus en <a href=...> cote frontend : React n'assainit
+    PAS les schemas dans un attribut href, donc un javascript: stocke serait
+    execute au clic par n'importe quel visiteur du site public. On n'accepte
+    que les URLs relatives/vides ou explicitement http(s).
+    """
+    stripped = value.strip()
+    if not stripped:
+        return stripped
+    if stripped.startswith(("http://", "https://", "/")):
+        return stripped
+    raise ValueError("L'URL doit etre vide, relative, ou commencer par http(s)://.")
 
 
 class Profile(BaseModel):
@@ -22,6 +38,11 @@ class Profile(BaseModel):
     cv_url: str = Field(default="")  # mis a jour automatiquement apres upload
     profile_image: str = Field(default="")  # idem apres upload photo
     english_level: str = Field(default="")
+
+    @field_validator("github_url", "linkedin_url", "tryhackme_url", "cv_url", "profile_image")
+    @classmethod
+    def validate_url_scheme(cls, value: str) -> str:
+        return _reject_unsafe_url_scheme(value)
 
 
 class Experience(BaseModel):
@@ -47,6 +68,13 @@ class Project(BaseModel):
     technologies: list[str] = Field(default_factory=list)
     repository_url: str | None = None
     private_note: str | None = None  # si le repo n'est pas public
+
+    @field_validator("repository_url")
+    @classmethod
+    def validate_repository_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        return _reject_unsafe_url_scheme(value)
 
 
 class SkillCategory(BaseModel):
