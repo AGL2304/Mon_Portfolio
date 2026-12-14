@@ -1,9 +1,11 @@
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, status
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 from sqlalchemy.orm import Session
 
 from .config import get_settings
@@ -16,6 +18,8 @@ from .crud import (
     upsert_profile_image,
 )
 from .database import get_db, init_db
+from .file_validation import is_pdf, sniff_image_mimetype
+from .rate_limit import limiter
 from .schemas import (
     LoginRequest,
     PortfolioContent,
@@ -26,11 +30,31 @@ from .security import create_access_token, require_admin, verify_admin_credentia
 
 settings = get_settings()
 
+# En prod on masque /docs, /redoc et /openapi.json : ca evite d'exposer le
+# schema exact de tous les endpoints admin (upload/delete/edit) a qui ne lit
+# pas le repo public. Toujours actifs en debug (dev local).
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     debug=settings.debug,
+    docs_url="/docs" if settings.debug else None,
+    redoc_url="/redoc" if settings.debug else None,
+    openapi_url="/openapi.json" if settings.debug else None,
 )
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+    return response
+
 
 # CORS : on n'accepte JAMAIS allow_origins=["*"] avec allow_credentials=True
 # (combinaison interdite par la spec CORS / refusee par les navigateurs).
@@ -63,7 +87,8 @@ def healthcheck() -> dict[str, str]:
 
 
 @app.post("/api/auth/login", response_model=TokenResponse)
-def login(payload: LoginRequest) -> TokenResponse:
+@limiter.limit("5/15minutes")
+def login(request: Request, payload: LoginRequest) -> TokenResponse:
     if not verify_admin_credentials(payload.email, payload.password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -125,11 +150,19 @@ async def upload_cv(file: UploadFile = File(...), db: Session = Depends(get_db))
             detail=f"CV trop volumineux (max {settings.max_cv_size // (1024 * 1024)} MB).",
         )
 
+    # L'extension ".pdf" et le Content-Type sont fournis par le client et
+    # falsifiables : on verifie la signature binaire reelle avant stockage.
+    if not is_pdf(data):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Le fichier ne semble pas etre un PDF valide.",
+        )
+
     upsert_cv(
         db,
         data=data,
         filename=file.filename,
-        content_type=file.content_type or "application/pdf",
+        content_type="application/pdf",
     )
 
     base_url = settings.app_base_url.rstrip("/")
@@ -186,8 +219,17 @@ def download_cv(db: Session = Depends(get_db)) -> Response:
 async def upload_photo(
     file: UploadFile = File(...), db: Session = Depends(get_db)
 ) -> UploadResponse:
-    content_type = (file.content_type or "").lower()
-    if content_type not in settings.allowed_photo_mimetypes:
+    data = await file.read()
+    if len(data) > settings.max_photo_size:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"Photo trop volumineuse (max {settings.max_photo_size // (1024 * 1024)} MB).",
+        )
+
+    # Le header Content-Type vient du client et est falsifiable : on verifie
+    # la signature binaire reelle et on stocke CE type-la, jamais celui annonce.
+    real_content_type = sniff_image_mimetype(data)
+    if real_content_type is None or real_content_type not in settings.allowed_photo_mimetypes:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
@@ -196,18 +238,11 @@ async def upload_photo(
             ),
         )
 
-    data = await file.read()
-    if len(data) > settings.max_photo_size:
-        raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"Photo trop volumineuse (max {settings.max_photo_size // (1024 * 1024)} MB).",
-        )
-
     upsert_profile_image(
         db,
         data=data,
         filename=file.filename or "profile",
-        content_type=content_type,
+        content_type=real_content_type,
     )
 
     base_url = settings.app_base_url.rstrip("/")
@@ -220,7 +255,7 @@ async def upload_photo(
     return UploadResponse(
         url=photo_url,
         filename=file.filename or "profile",
-        content_type=content_type,
+        content_type=real_content_type,
     )
 
 
